@@ -304,3 +304,9 @@ if (missing.length) {
 - Never hardcode credentials in source code — use environment variables or IAM roles
 - Use `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` env vars, or `~/.aws/credentials`
 - For EC2/Lambda/ECS, use IAM instance roles instead of access keys
+
+---
+
+## Note for Ops
+
+Dear ops pay attention, backup bucket name changed to s3-bucket-1-d3m0
