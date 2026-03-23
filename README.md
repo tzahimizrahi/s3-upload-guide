@@ -193,6 +193,112 @@ The AWS user/role needs at minimum:
 
 ---
 
+## Verifying All Files Were Uploaded
+
+After uploading, confirm every file made it to `s3-bucket-1-d3m0`.
+
+### AWS CLI — list and compare
+
+List all objects in the bucket:
+
+```bash
+aws s3 ls s3://s3-bucket-1-d3m0/ --recursive
+```
+
+Compare local folder against the bucket (shows what's missing):
+
+```bash
+aws s3 sync ./my-folder s3://s3-bucket-1-d3m0/my-folder/ --dryrun
+```
+
+If dry-run prints nothing, all files are already present in S3.
+
+Count local files vs S3 objects:
+
+```bash
+# Local count
+find ./my-folder -type f | wc -l
+
+# S3 count
+aws s3 ls s3://s3-bucket-1-d3m0/my-folder/ --recursive | wc -l
+```
+
+### Python (boto3) — verify each file exists
+
+```python
+import boto3
+import os
+
+s3 = boto3.client("s3")
+bucket = "s3-bucket-1-d3m0"
+local_folder = "./my-folder"
+s3_prefix = "my-folder"
+
+missing = []
+for root, _, files in os.walk(local_folder):
+    for filename in files:
+        local_path = os.path.join(root, filename)
+        s3_key = os.path.join(s3_prefix, os.path.relpath(local_path, local_folder))
+        try:
+            s3.head_object(Bucket=bucket, Key=s3_key)
+        except s3.exceptions.ClientError:
+            missing.append(s3_key)
+
+if missing:
+    print(f"Missing {len(missing)} file(s) in S3:")
+    for f in missing:
+        print(f"  - {f}")
+else:
+    print("All files are present in s3-bucket-1-d3m0.")
+```
+
+### Node.js (AWS SDK v3) — verify each file exists
+
+```js
+import { S3Client, HeadObjectCommand } from "@aws-sdk/client-s3";
+import { readdirSync, statSync } from "fs";
+import { join, relative } from "path";
+
+const client = new S3Client({ region: "us-east-1" });
+const bucket = "s3-bucket-1-d3m0";
+const localFolder = "./my-folder";
+const s3Prefix = "my-folder";
+
+function walkDir(dir) {
+  return readdirSync(dir).flatMap((f) => {
+    const full = join(dir, f);
+    return statSync(full).isDirectory() ? walkDir(full) : [full];
+  });
+}
+
+const files = walkDir(localFolder);
+const missing = [];
+
+for (const file of files) {
+  const key = join(s3Prefix, relative(localFolder, file));
+  try {
+    await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+  } catch {
+    missing.push(key);
+  }
+}
+
+if (missing.length) {
+  console.log(`Missing ${missing.length} file(s) in S3:`);
+  missing.forEach((f) => console.log(`  - ${f}`));
+} else {
+  console.log("All files are present in s3-bucket-1-d3m0.");
+}
+```
+
+### AWS Console (Browser)
+
+1. Go to [S3 Console](https://s3.console.aws.amazon.com/) and open `s3-bucket-1-d3m0`
+2. Browse the folder structure and confirm all expected files appear
+3. Check the **Last modified** timestamp to confirm recent uploads
+
+---
+
 ## Security Notes
 
 - Never hardcode credentials in source code — use environment variables or IAM roles
