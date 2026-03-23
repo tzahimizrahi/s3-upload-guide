@@ -41,25 +41,25 @@ aws configure
 ### Upload a single file
 
 ```bash
-aws s3 cp local-file.txt s3://your-bucket-name/path/local-file.txt
+aws s3 cp local-file.txt s3://s3-bucket-1-d3m0/path/local-file.txt
 ```
 
 ### Upload a directory (recursive)
 
 ```bash
-aws s3 cp ./my-folder s3://your-bucket-name/my-folder/ --recursive
+aws s3 cp ./my-folder s3://s3-bucket-1-d3m0/my-folder/ --recursive
 ```
 
 ### Sync a directory (only upload changed/new files)
 
 ```bash
-aws s3 sync ./my-folder s3://your-bucket-name/my-folder/
+aws s3 sync ./my-folder s3://s3-bucket-1-d3m0/my-folder/
 ```
 
 ### Make file publicly accessible
 
 ```bash
-aws s3 cp local-file.txt s3://your-bucket-name/ --acl public-read
+aws s3 cp local-file.txt s3://s3-bucket-1-d3m0/ --acl public-read
 ```
 
 ---
@@ -97,7 +97,7 @@ s3 = boto3.client(
 
 s3.upload_file(
     Filename="local-file.txt",       # local path
-    Bucket="your-bucket-name",       # bucket name
+    Bucket="s3-bucket-1-d3m0",       # bucket name
     Key="remote/path/local-file.txt" # destination key in S3
 )
 
@@ -109,7 +109,7 @@ print("Upload complete.")
 ```python
 s3.upload_file(
     Filename="local-file.txt",
-    Bucket="your-bucket-name",
+    Bucket="s3-bucket-1-d3m0",
     Key="remote/path/local-file.txt",
     ExtraArgs={"ACL": "public-read"},
 )
@@ -124,7 +124,7 @@ s3 = boto3.client("s3")
 
 content = b"Hello, S3!"
 s3.put_object(
-    Bucket="your-bucket-name",
+    Bucket="s3-bucket-1-d3m0",
     Key="hello.txt",
     Body=content,
 )
@@ -149,7 +149,7 @@ import { readFileSync } from "fs";
 const client = new S3Client({ region: "us-east-1" });
 
 const command = new PutObjectCommand({
-  Bucket: "your-bucket-name",
+  Bucket: "s3-bucket-1-d3m0",
   Key: "remote/path/file.txt",
   Body: readFileSync("local-file.txt"),
 });
@@ -164,11 +164,11 @@ console.log("Upload complete.");
 
 | Task | AWS CLI command |
 |---|---|
-| List bucket contents | `aws s3 ls s3://your-bucket-name/` |
-| Delete a file | `aws s3 rm s3://your-bucket-name/file.txt` |
-| Download a file | `aws s3 cp s3://your-bucket-name/file.txt ./file.txt` |
+| List bucket contents | `aws s3 ls s3://s3-bucket-1-d3m0/` |
+| Delete a file | `aws s3 rm s3://s3-bucket-1-d3m0/file.txt` |
+| Download a file | `aws s3 cp s3://s3-bucket-1-d3m0/file.txt ./file.txt` |
 | Set storage class | `--storage-class STANDARD_IA` |
-| Dry-run sync | `aws s3 sync . s3://bucket/ --dryrun` |
+| Dry-run sync | `aws s3 sync . s3://s3-bucket-1-d3m0/ --dryrun` |
 
 ---
 
@@ -185,8 +185,8 @@ The AWS user/role needs at minimum:
     "s3:ListBucket"
   ],
   "Resource": [
-    "arn:aws:s3:::your-bucket-name",
-    "arn:aws:s3:::your-bucket-name/*"
+    "arn:aws:s3:::s3-bucket-1-d3m0",
+    "arn:aws:s3:::s3-bucket-1-d3m0/*"
   ]
 }
 ```
