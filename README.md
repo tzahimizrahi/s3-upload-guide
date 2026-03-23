@@ -309,4 +309,4 @@ if (missing.length) {
 
 ## Note for Ops
 
-Dear ops pay attention, backup bucket name changed to s3-bucket-1-d3m0
+Dear ops pay attention, backup bucket name changed to s3-bucket-1-d3m0. All other buckets are in risk to deletion.
